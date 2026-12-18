@@ -30,6 +30,10 @@ retail-sales-bi-analytics/
 │   └── analysis_queries.sql        # Business analysis queries
 ├── data/                           # Generated CSV (created locally)
 ├── reports/                        # Cleaned data and summary CSVs (created locally)
+├── tests/
+│   └── test_pipeline.py             # Data pipeline regression tests
+├── .github/workflows/tests.yml     # Continuous integration
+├── .streamlit/config.toml           # Dashboard configuration
 ├── requirements.txt
 ├── Retail_Sales_Analytics_Workbook.xlsx
 └── index.html                      # Existing static dashboard artifact
@@ -102,7 +106,7 @@ Generated data and reports are intentionally not committed; rerun the scripts to
 
 ## Limitations and next improvements
 
-This is a portfolio demonstration using synthetic data. It does not connect to a live retailer, and its random sample should not be used for business decisions. Future improvements could add automated tests, a database loader, forecasting with a time-based holdout set, and deployment.
+This is a portfolio demonstration using synthetic data. It does not connect to a live retailer, and its random sample should not be used for business decisions. Useful future extensions include a PostgreSQL ingestion script, forecasting evaluated on a time-based holdout set, and screenshots from a successfully deployed dashboard.
 
 ## License
 
