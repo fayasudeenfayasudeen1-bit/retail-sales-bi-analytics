@@ -11,8 +11,12 @@ st.title("Retail Sales Intelligence Dashboard")
 st.caption("Explore revenue, profitability, product categories and regional performance.")
 
 if not DATA.exists():
-    st.warning("Dashboard data is missing. Run the setup commands in the README first.")
-    st.stop()
+    # Streamlit Community Cloud starts from a clean checkout, so build demo data on first launch.
+    from src.generate_data import main as generate_data
+    from src.analyze_sales import main as analyze_sales
+    with st.spinner("Preparing the sample retail dataset for the first run..."):
+        generate_data()
+        analyze_sales()
 
 df = pd.read_csv(DATA, parse_dates=["order_date"])
 regions = st.sidebar.multiselect("Region", sorted(df.region.unique()), default=sorted(df.region.unique()))
