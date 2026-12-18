@@ -64,6 +64,26 @@ streamlit run app.py
 
 Streamlit will print a local URL (normally http://localhost:8501).
 
+## Automated tests
+
+Run the test suite from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions runs these tests automatically on every push and pull request.
+
+## Deploy the dashboard (Streamlit Community Cloud)
+
+1. Open [Streamlit Community Cloud](https://share.streamlit.io/) and sign in with GitHub.
+2. Choose **Create app**, select this repository and the `main` branch.
+3. Set the main file path to `app.py`.
+4. Deploy. On its first run, the app generates the synthetic dataset and reports automatically.
+5. When deployment succeeds, add the public app URL to your resume and LinkedIn.
+
+The dashboard is not publicly live until you complete these steps and Streamlit finishes building it. Never publish secrets or private data in this repository.
+
 ## SQL usage
 
 Create the table in PostgreSQL using `sql/schema.sql`. Load the generated `data/retail_sales.csv` into that table using your preferred PostgreSQL client or import tool, then run queries from `sql/analysis_queries.sql`.
