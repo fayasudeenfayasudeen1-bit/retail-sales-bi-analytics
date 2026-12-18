@@ -1,112 +1,119 @@
 # Retail Sales Analytics & Intelligence Dashboard
 
-A reproducible portfolio project demonstrating a complete analytics workflow: synthetic data generation, data validation and cleaning, KPI reporting, SQL analysis, and an interactive Streamlit dashboard.
+An end-to-end data analytics portfolio project demonstrating a reproducible workflow: synthetic data generation, data validation and cleaning, business KPI analysis, PostgreSQL queries, and an interactive Streamlit dashboard.
 
-> **Data note:** The included Python generator creates a synthetic retail dataset for demonstration. It is not real company or customer data. Metrics shown by the app are calculated from the generated dataset; no fabricated business results are presented as real-world findings.
+> **Data transparency:** The included generator creates a synthetic retail dataset of 5,000 orders. It is not real company or customer data. Dashboard figures are calculated from this generated sample and are for demonstration only.
 
-## Features
+## Project highlights
 
-- Generate 5,000 reproducible sample retail orders (seeded random generator).
-- Clean and validate records, parse dates, remove duplicates and invalid rows.
-- Create monthly, category and regional summary CSV reports.
-- Explore revenue, profit, order counts and profit margin interactively.
-- Filter by region and product category; inspect and download filtered transactions.
-- SQL examples for executive KPIs, monthly growth, category profitability, regional ranking and customer segments.
+- Reproducible dataset generation with NumPy and a fixed random seed.
+- Data cleaning, validation, duplicate handling and summary report generation with Pandas.
+- Interactive Streamlit dashboard with date, region, category and customer-segment filters.
+- KPI cards for revenue, profit, order count, profit margin and average order value.
+- Monthly, category, regional and customer-segment visualizations.
+- Top-product analysis, transaction table and filtered CSV export.
+- PostgreSQL schema, indexes and business analysis queries.
+- Automated regression tests and GitHub Actions CI.
 
-## Technology
+## Technology stack
 
-Python • Pandas • NumPy • PostgreSQL SQL • Streamlit • Plotly
+Python · Pandas · NumPy · PostgreSQL · SQL · Streamlit · Plotly · GitHub Actions
 
 ## Repository structure
 
 ```text
 retail-sales-bi-analytics/
-├── app.py                         # Streamlit dashboard
+├── app.py
 ├── src/
-│   ├── generate_data.py            # Reproducible sample data generator
-│   └── analyze_sales.py            # Validation, cleaning and summaries
+│   ├── generate_data.py
+│   └── analyze_sales.py
 ├── sql/
-│   ├── schema.sql                  # PostgreSQL table and indexes
-│   └── analysis_queries.sql        # Business analysis queries
-├── data/                           # Generated CSV (created locally)
-├── reports/                        # Cleaned data and summary CSVs (created locally)
+│   ├── schema.sql
+│   └── analysis_queries.sql
 ├── tests/
-│   └── test_pipeline.py             # Data pipeline regression tests
-├── .github/workflows/tests.yml     # Continuous integration
-├── .streamlit/config.toml           # Dashboard configuration
+│   └── test_pipeline.py
+├── .github/workflows/tests.yml
+├── .streamlit/config.toml
 ├── requirements.txt
 ├── Retail_Sales_Analytics_Workbook.xlsx
-└── index.html                      # Existing static dashboard artifact
+└── index.html
 ```
+
+The `data/` and `reports/` folders are created by the pipeline and are intentionally not committed.
 
 ## Run locally
 
-Python 3.10+ is recommended.
+Python 3.10 or newer is recommended.
 
 ```bash
-# 1. Create and activate a virtual environment (optional but recommended)
+# Create a virtual environment
 python -m venv .venv
 
 # Windows PowerShell
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 
 # macOS/Linux
 source .venv/bin/activate
 
-# 2. Install dependencies
+# Install dependencies
 pip install -r requirements.txt
 
-# 3. Generate the sample dataset
+# Generate 5,000 synthetic orders
 python src/generate_data.py
 
-# 4. Clean data and create analysis reports
+# Clean data and create summary reports
 python src/analyze_sales.py
 
-# 5. Launch the dashboard
+# Launch the dashboard
 streamlit run app.py
 ```
 
-Streamlit will print a local URL (normally http://localhost:8501).
+Streamlit normally opens at http://localhost:8501. The dashboard also creates the sample data and reports automatically if they are missing on first launch.
 
-## Automated tests
+## Dashboard capabilities
 
-Run the test suite from the repository root:
+1. Filter transactions by date range, region, category and customer segment.
+2. Monitor total revenue, total profit, orders, profit margin and average order value.
+3. Compare monthly revenue and profit.
+4. Explore category and regional performance.
+5. Compare customer-segment revenue contribution.
+6. Review the top 10 products and inspect or download filtered transactions.
+
+## SQL analysis
+
+Create the PostgreSQL table using `sql/schema.sql`. Import `data/retail_sales.csv` into the table using your PostgreSQL client, then run the queries in `sql/analysis_queries.sql`.
+
+The SQL examples demonstrate:
+- Executive KPIs and profit margin.
+- Monthly revenue and month-over-month growth with `LAG()`.
+- Category profitability.
+- Regional ranking with `RANK()`.
+- Customer-segment revenue and average order value.
+
+## Tests and quality checks
+
+Run the regression tests from the repository root:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-GitHub Actions runs these tests automatically on every push and pull request.
+The GitHub Actions workflow installs the project dependencies, checks Python syntax and runs the tests on every push to `main` and pull request targeting `main`.
 
-## Deploy the dashboard (Streamlit Community Cloud)
+## Deploy the dashboard
 
 1. Open [Streamlit Community Cloud](https://share.streamlit.io/) and sign in with GitHub.
-2. Choose **Create app**, select this repository and the `main` branch.
-3. Set the main file path to `app.py`.
-4. Deploy. On its first run, the app generates the synthetic dataset and reports automatically.
-5. When deployment succeeds, add the public app URL to your resume and LinkedIn.
+2. Select **Create app**.
+3. Choose this repository and the `main` branch.
+4. Set the main file path to `app.py`.
+5. Select **Deploy** and wait for the build to finish.
+6. Open the public app URL and test the filters, charts and CSV download.
 
-The dashboard is not publicly live until you complete these steps and Streamlit finishes building it. Never publish secrets or private data in this repository.
+**Deployment status:** The repository contains the deployment-ready app configuration, but it is not considered publicly deployed until the Streamlit app has been created and successfully opened.
 
-## SQL usage
+## Limitations and responsible use
 
-Create the table in PostgreSQL using `sql/schema.sql`. Load the generated `data/retail_sales.csv` into that table using your preferred PostgreSQL client or import tool, then run queries from `sql/analysis_queries.sql`.
-
-## Key outputs
-
-After running the pipeline:
-
-- `data/retail_sales.csv` — generated raw demonstration data.
-- `reports/cleaned_sales.csv` — validated transaction-level data.
-- `reports/monthly_summary.csv` — monthly revenue, profit and order totals.
-- `reports/category_summary.csv` — category performance.
-- `reports/region_summary.csv` — regional performance.
-
-Generated data and reports are intentionally not committed; rerun the scripts to reproduce them.
-
-## Limitations and next improvements
-
-This is a portfolio demonstration using synthetic data. It does not connect to a live retailer, and its random sample should not be used for business decisions. Useful future extensions include a PostgreSQL ingestion script, forecasting evaluated on a time-based holdout set, and screenshots from a successfully deployed dashboard.
+This is a portfolio demonstration built on synthetic data. It is not connected to a live retailer, and its generated figures must not be presented as real business results. The PostgreSQL scripts are provided as a SQL demonstration; the dashboard currently reads the generated CSV reports rather than a live database.
 
 ## License
 
