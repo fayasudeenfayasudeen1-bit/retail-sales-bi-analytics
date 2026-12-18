@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from src import generate_data, analyze_sales
+from src import analyze_sales, generate_data
 
 
 class RetailPipelineTests(unittest.TestCase):
@@ -17,8 +17,15 @@ class RetailPipelineTests(unittest.TestCase):
                 generate_data.main()
             first = pd.read_csv(output)
             self.assertEqual(len(first), 5000)
-            self.assertTrue({"order_id", "order_date", "revenue", "profit"}.issubset(first.columns))
+            self.assertTrue(
+                {"order_id", "order_date", "revenue", "cost", "profit"}.issubset(first.columns)
+            )
             self.assertEqual(first.order_id.nunique(), 5000)
+            self.assertTrue(first.discount_pct.between(0, 1).all())
+            self.assertTrue((first.quantity > 0).all())
+            self.assertTrue(
+                (first.profit - (first.revenue - first.cost)).abs().max() < 0.011
+            )
             with patch.object(generate_data, "OUT", output):
                 generate_data.main()
             second = pd.read_csv(output)
@@ -40,14 +47,27 @@ class RetailPipelineTests(unittest.TestCase):
                 "profit": [40.0, 20.0, 20.0, 15.0],
             })
             sample.to_csv(source, index=False)
-            with patch.object(analyze_sales, "SOURCE", source), patch.object(analyze_sales, "OUT", reports):
+            with patch.object(analyze_sales, "SOURCE", source), patch.object(
+                analyze_sales, "OUT", reports
+            ):
                 analyze_sales.main()
             cleaned = pd.read_csv(reports / "cleaned_sales.csv")
-            self.assertEqual(len(cleaned), 2)  # duplicate order and invalid date removed
+            self.assertEqual(len(cleaned), 2)
             self.assertTrue((reports / "monthly_summary.csv").exists())
             self.assertTrue((reports / "category_summary.csv").exists())
             self.assertTrue((reports / "region_summary.csv").exists())
             self.assertAlmostEqual(cleaned.profit.sum(), 60.0)
+
+    def test_analysis_rejects_missing_required_columns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "input.csv"
+            pd.DataFrame({"order_id": ["A"], "revenue": [10]}).to_csv(source, index=False)
+            with patch.object(analyze_sales, "SOURCE", source), patch.object(
+                analyze_sales, "OUT", root / "reports"
+            ):
+                with self.assertRaisesRegex(ValueError, "Missing required columns"):
+                    analyze_sales.main()
 
 
 if __name__ == "__main__":
