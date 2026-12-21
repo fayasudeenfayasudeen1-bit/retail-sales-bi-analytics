@@ -5,8 +5,14 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from src.dashboard_utils import filter_by_date_range
+
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "reports" / "cleaned_sales.csv"
+REQUIRED_COLUMNS = {
+    "order_id", "order_date", "region", "category",
+    "customer_segment", "quantity", "revenue", "profit", "product_id",
+}
 
 st.set_page_config(
     page_title="Retail Sales Intelligence",
@@ -28,10 +34,23 @@ if not DATA.exists():
         generate_data()
         analyze_sales()
 
-df = pd.read_csv(DATA, parse_dates=["order_date"])
+try:
+    df = pd.read_csv(DATA, parse_dates=["order_date"])
+except (OSError, pd.errors.ParserError, ValueError) as error:
+    st.error(f"Could not read the cleaned sales dataset: {error}")
+    st.stop()
+
+missing_columns = REQUIRED_COLUMNS - set(df.columns)
+if missing_columns:
+    st.error(f"Dataset is missing required columns: {', '.join(sorted(missing_columns))}")
+    st.stop()
 
 if df.empty:
     st.error("The cleaned dataset is empty. Regenerate the sample data and try again.")
+    st.stop()
+
+if df["order_date"].isna().all():
+    st.error("The dataset contains no valid order dates.")
     st.stop()
 
 st.sidebar.header("Dashboard filters")
@@ -66,11 +85,11 @@ filtered = df[
     & df["customer_segment"].isin(segments)
 ].copy()
 
-if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
-    start_date, end_date = date_range
-    filtered = filtered[
-        filtered["order_date"].dt.date.between(start_date, end_date)
-    ]
+try:
+    filtered = filter_by_date_range(filtered, date_range)
+except ValueError as error:
+    st.error(f"Invalid date filter: {error}")
+    st.stop()
 
 if filtered.empty:
     st.warning("No transactions match the selected filters. Change a filter to continue.")
