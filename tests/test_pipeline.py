@@ -1,12 +1,14 @@
-"""Regression tests for the retail analytics data pipeline."""
+"""Regression tests for the retail analytics data pipeline and filters."""
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
 import pandas as pd
 
 from src import analyze_sales, generate_data
+from src.dashboard_utils import filter_by_date_range
 
 
 class RetailPipelineTests(unittest.TestCase):
@@ -68,6 +70,28 @@ class RetailPipelineTests(unittest.TestCase):
             ):
                 with self.assertRaisesRegex(ValueError, "Missing required columns"):
                     analyze_sales.main()
+
+    def test_date_filter_accepts_two_dates_inclusively(self):
+        frame = pd.DataFrame({
+            "order_date": pd.to_datetime(["2025-01-01", "2025-01-02", "2025-01-03"]),
+            "value": [1, 2, 3],
+        })
+        result = filter_by_date_range(frame, (date(2025, 1, 2), date(2025, 1, 3)))
+        self.assertEqual(result["value"].tolist(), [2, 3])
+
+    def test_date_filter_accepts_single_date_and_one_item_selection(self):
+        frame = pd.DataFrame({
+            "order_date": pd.to_datetime(["2025-01-01", "2025-01-02"]),
+            "value": [1, 2],
+        })
+        for selection in (date(2025, 1, 2), (date(2025, 1, 2),)):
+            result = filter_by_date_range(frame, selection)
+            self.assertEqual(result["value"].tolist(), [2])
+
+    def test_date_filter_rejects_reversed_dates(self):
+        frame = pd.DataFrame({"order_date": pd.to_datetime(["2025-01-01"])})
+        with self.assertRaisesRegex(ValueError, "Start date"):
+            filter_by_date_range(frame, (date(2025, 1, 2), date(2025, 1, 1)))
 
 
 if __name__ == "__main__":
